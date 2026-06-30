@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tharkhola Treks — Walk the Himalaya</title>
+<style>
+  :root{
+    --bark:#1f2418;
+    --moss:#3a4a2f;
+    --fern:#5a7349;
+    --mist:#aebf9c;
+    --parchment:#f1ead8;
+    --ember:#c9622b;
+    --ember-dark:#9c4719;
+    --line: rgba(241,234,216,0.18);
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Inter', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bark);
+    color:var(--parchment);
+    font-family:var(--sans);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  a{color:inherit;}
+  img{max-width:100%; display:block;}
+
+  ::selection{background:var(--ember); color:var(--parchment);}
+
+  /* ---------- Nav ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:22px 5vw;
+    background:linear-gradient(to bottom, rgba(31,36,24,0.9), transparent);
+    transition:background .3s ease;
+  }
+  nav.scrolled{ background:rgba(31,36,24,0.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--line);}
+  .logo{ font-family:var(--serif); font-weight:700; font-size:1.3rem; letter-spacing:.02em;}
+  .logo span{color:var(--ember);}
+  .nav-links{ display:flex; gap:32px; list-style:none; font-size:.9rem; font-weight:500;}
+  .nav-links a{ text-decoration:none; position:relative; padding-bottom:4px;}
+  .nav-links a::after{
+    content:''; position:absolute; left:0; bottom:0; width:0; height:1px; background:var(--ember);
+    transition:width .25s ease;
+  }
+  .nav-links a:hover::after{width:100%;}
+  .nav-cta{
+    background:var(--ember); color:var(--parchment); border:none; padding:10px 20px;
+    font-family:var(--sans); font-weight:600; font-size:.85rem; border-radius:2px; cursor:pointer;
+    transition:background .2s ease, transform .2s ease;
+  }
+  .nav-cta:hover{background:var(--ember-dark); transform:translateY(-1px);}
+  .burger{display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none;}
+  .burger span{width:24px; height:2px; background:var(--parchment);}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; min-height:100vh; display:flex; flex-direction:column;
+    justify-content:center; padding:0 5vw; overflow:hidden;
+  }
+  .hero-bg{
+    position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(ellipse at 70% 20%, rgba(90,115,73,0.35), transparent 55%),
+      linear-gradient(180deg, var(--bark) 0%, #161b11 100%);
+  }
+  #contour-canvas{ position:absolute; inset:0; z-index:0; opacity:.5;}
+  .hero-content{ position:relative; z-index:2; max-width:760px; margin-top:60px;}
+  .eyebrow{
+    font-family:var(--mono); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--mist); display:flex; align-items:center; gap:10px; margin-bottom:22px;
+  }
+  .eyebrow::before{content:''; width:28px; height:1px; background:var(--ember);}
+  h1{
+    font-family:var(--serif); font-weight:600; font-size:clamp(2.6rem, 6.5vw, 5rem);
+    line-height:1.02; letter-spacing:-.01em; margin-bottom:24px;
+  }
+  h1 em{ font-style:italic; color:var(--ember); font-weight:400;}
+  .hero p.lead{ font-size:1.1rem; color:var(--mist); max-width:520px; margin-bottom:36px;}
+  .hero-actions{ display:flex; gap:16px; flex-wrap:wrap; align-items:center;}
+  .btn-primary{
+    background:var(--ember); color:var(--parchment); border:none; padding:16px 30px;
+    font-weight:600; font-size:.95rem; border-radius:2px; cursor:pointer; letter-spacing:.01em;
+    transition:transform .2s ease, background .2s ease; position:relative; overflow:hidden;
+  }
+  .btn-primary:hover{ background:var(--ember-dark); transform:translateY(-2px);}
+  .btn-ghost{
+    background:transparent; border:1px solid var(--line); color:var(--parchment);
+    padding:16px 26px; font-weight:500; font-size:.95rem; border-radius:2px; cursor:pointer;
+    display:flex; align-items:center; gap:10px; transition:border-color .2s ease;
+  }
+  .btn-ghost:hover{ border-color:var(--mist);}
+  .play-dot{
+    width:30px; height:30px; border-radius:50%; border:1px solid var(--mist);
+    display:flex; align-items:center; justify-content:center; font-size:.7rem;
+  }
+
+  /* elevation strip at hero bottom */
+  .elevation-strip{ position:relative; z-index:2; margin-top:64px;}
+  .elevation-strip svg{ width:100%; height:90px; display:block;}
+  .elev-path{
+    fill:none; stroke:var(--fern); stroke-width:2;
+    stroke-dasharray:1400; stroke-dashoffset:1400;
+    animation:draw 2.6s ease forwards .4s;
+  }
+  .elev-fill{ fill:url(#elevGrad); opacity:0; animation:fadein 1.5s ease forwards 1.8s;}
+  @keyframes draw{ to{stroke-dashoffset:0;} }
+  @keyframes fadein{ to{opacity:.35;} }
+  .elev-labels{
+    display:flex; justify-content:space-between; font-family:var(--mono); font-size:.72rem;
+    color:var(--mist); margin-top:6px; letter-spacing:.05em;
+  }
+
+  /* ---------- Stats ---------- */
+  .stats{
+    display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .stat{ padding:36px 24px; border-right:1px solid var(--line); text-align:left;}
+  .stat:last-child{border-right:none;}
+  .stat .num{ font-family:var(--serif); font-size:2.4rem; color:var(--ember); font-weight:600;}
+  .stat .label{ font-size:.8rem; color:var(--mist); margin-top:4px; text-transform:uppercase; letter-spacing:.08em;}
+
+  /* ---------- Section shell ---------- */
+  section{ padding:120px 5vw;}
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:56px; flex-wrap:wrap; gap:20px;}
+  .section-tag{ font-family:var(--mono); font-size:.78rem; color:var(--ember); letter-spacing:.1em; text-transform:uppercase; margin-bottom:14px;}
+  .section-head h2{ font-family:var(--serif); font-size:clamp(2rem,4vw,3rem); font-weight:600; max-width:560px;}
+  .section-head p{ color:var(--mist); max-width:340px; font-size:.95rem;}
+
+  /* ---------- Trail cards (interactive selector) ---------- */
+  .trail-picker{ display:flex; gap:10px; margin-bottom:40px; flex-wrap:wrap;}
+  .pick-btn{
+    background:transparent; border:1px solid var(--line); color:var(--mist);
+    padding:10px 18px; font-size:.85rem; border-radius:30px; cursor:pointer; font-family:var(--sans);
+    transition:all .2s ease;
+  }
+  .pick-btn.active, .pick-btn:hover{ background:var(--fern); color:var(--parchment); border-color:var(--fern);}
+
+  .trail-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+  .trail-card{
+    background:#262c1c; border:1px solid var(--line); border-radius:4px; overflow:hidden;
+    cursor:pointer; transition:transform .3s ease, border-color .3s ease;
+    display:flex; flex-direction:column;
+  }
+  .trail-card:hover{ transform:translateY(-6px); border-color:var(--fern);}
+  .trail-img{ height:170px; position:relative; overflow:hidden;}
+  .trail-img .grade{
+    position:absolute; top:12px; right:12px; background:rgba(31,36,24,0.85);
+    font-family:var(--mono); font-size:.7rem; padding:4px 10px; border-radius:20px; color:var(--mist);
+  }
+  .trail-body{ padding:22px; flex:1; display:flex; flex-direction:column;}
+  .trail-body h3{ font-family:var(--serif); font-size:1.3rem; margin-bottom:8px;}
+  .trail-meta{ display:flex; gap:14px; font-size:.78rem; color:var(--mist); font-family:var(--mono); margin-bottom:14px;}
+  .trail-desc{ font-size:.88rem; color:var(--mist); flex:1; margin-bottom:16px;}
+  .trail-foot{ display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--line); padding-top:14px;}
+  .price{ font-family:var(--serif); font-size:1.1rem; color:var(--ember);}
+  .arrow{ font-size:1.2rem; transition:transform .2s ease;}
+  .trail-card:hover .arrow{ transform:translateX(5px);}
+
+  /* ---------- Map/topographic interactive ---------- */
+  .map-wrap{ position:relative; border:1px solid var(--line); border-radius:4px; padding:40px; background:#1b2014; overflow:hidden;}
+  .map-wrap svg{ width:100%; height:auto;}
+  .map-point{ cursor:pointer; }
+  .map-point circle{ fill:var(--ember); transition:r .2s ease;}
+  .map-point:hover circle{ r:9;}
+  .map-tip{
+    fill:var(--parchment); font-family:var(--mono); font-size:11px;
+  }
+
+  /* ---------- Pricing / planner ---------- */
+  .planner{
+    display:grid; grid-template-columns:1.1fr 1fr; gap:60px; align-items:start;
+  }
+  .planner-form{ background:#262c1c; border:1px solid var(--line); padding:36px; border-radius:4px;}
+  .field{ margin-bottom:22px;}
+  .field label{ display:block; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--mist); margin-bottom:8px;}
+  .field select, .field input{
+    width:100%; background:transparent; border:1px solid var(--line); color:var(--parchment);
+    padding:12px 14px; font-family:var(--sans); font-size:.95rem; border-radius:2px;
+  }
+  .slider-row{ display:flex; align-items:center; gap:16px;}
+  input[type=range]{ accent-color:var(--ember); flex:1;}
+  .planner-summary{ padding-top:14px;}
+  .summary-line{ display:flex; justify-content:space-between; font-size:.9rem; color:var(--mist); padding:10px 0; border-bottom:1px solid var(--line);}
+  .summary-total{ display:flex; justify-content:space-between; font-family:var(--serif); font-size:1.5rem; margin-top:18px; color:var(--ember);}
+
+  /* ---------- FAQ accordion ---------- */
+  .faq-item{ border-bottom:1px solid var(--line);}
+  .faq-q{
+    width:100%; background:none; border:none; color:var(--parchment); text-align:left;
+    padding:24px 0; font-family:var(--serif); font-size:1.15rem; cursor:pointer;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .faq-q .plus{ font-size:1.3rem; color:var(--ember); transition:transform .25s ease; font-weight:300;}
+  .faq-item.open .plus{ transform:rotate(45deg);}
+  .faq-a{ max-height:0; overflow:hidden; transition:max-height .3s ease;}
+  .faq-a p{ padding-bottom:24px; color:var(--mist); font-size:.92rem; max-width:600px;}
+
+  /* ---------- Footer ---------- */
+  footer{
+    padding:60px 5vw 30px; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:30px;
+  }
+  .footer-col h4{ font-family:var(--mono); font-size:.75rem; text-transform:uppercase; letter-spacing:.1em; color:var(--mist); margin-bottom:14px;}
+  .footer-col a{ display:block; text-decoration:none; font-size:.9rem; margin-bottom:8px; color:var(--parchment);}
+  .footer-col a:hover{ color:var(--ember);}
+  .footer-bottom{ text-align:center; font-size:.78rem; color:var(--mist); margin-top:50px; font-family:var(--mono);}
+
+  /* reveal-on-scroll */
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{ opacity:1; transform:translateY(0);}
+
+  @media(max-width:900px){
+    .nav-links, .nav-cta{display:none;}
+    .burger{display:flex;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .trail-grid{grid-template-columns:1fr;}
+    .planner{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="logo">Thar<span>khola</span></div>
+  <ul class="nav-links">
+    <li><a href="#trails">Trails</a></li>
+    <li><a href="#map">Routes</a></li>
+    <li><a href="#plan">Plan a Trek</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('plan').scrollIntoView({behavior:'smooth'})">Book a Trek</button>
+  <button class="burger" onclick="document.querySelector('.nav-links').style.display='flex'"><span></span><span></span><span></span></button>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <canvas id="contour-canvas"></canvas>
+  <div class="hero-content">
+    <div class="eyebrow">Annapurna · Langtang · Everest region</div>
+    <h1>Every summit<br>starts with <em>one</em> contour line.</h1>
+    <p class="lead">Small-group treks through the Himalaya, guided by locals who grew up on these trails. Pick your route, set your pace, walk further than you thought you could.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('trails').scrollIntoView({behavior:'smooth'})">Browse Trails</button>
+      <button class="btn-ghost" onclick="document.getElementById('map').scrollIntoView({behavior:'smooth'})">
+        <span class="play-dot">↓</span> See the routes
+      </button>
+    </div>
+  </div>
+
+  <div class="elevation-strip">
+    <svg viewBox="0 0 1200 90" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="elevGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#5a7349"/>
+          <stop offset="100%" stop-color="#1f2418" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path class="elev-fill" d="M0,80 L80,60 L180,65 L260,30 L340,42 L430,15 L520,28 L610,8 L700,22 L800,12 L900,30 L1000,18 L1100,35 L1200,20 L1200,90 L0,90 Z"/>
+      <path class="elev-path" d="M0,80 L80,60 L180,65 L260,30 L340,42 L430,15 L520,28 L610,8 L700,22 L800,12 L900,30 L1000,18 L1100,35 L1200,20"/>
+    </svg>
+    <div class="elev-labels"><span>2,650m — Lukla</span><span>4,130m — Namche</span><span>5,364m — Base Camp</span></div>
+  </div>
+</section>
+
+<div class="stats reveal">
+  <div class="stat"><div class="num">42</div><div class="label">Guided routes</div></div>
+  <div class="stat"><div class="num">3,800+</div><div class="label">Trekkers led</div></div>
+  <div class="stat"><div class="num">100%</div><div class="label">Local guides</div></div>
+  <div class="stat"><div class="num">4.9<span style="font-size:1.2rem">★</span></div><div class="label">Average rating</div></div>
+</div>
+
+<section id="trails">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-tag">Choose your line</div>
+      <h2>Trails sorted by how hard your legs will hate you.</h2>
+    </div>
+    <p>Filter by difficulty — every grade is rated by our guides, not by marketing.</p>
+  </div>
+
+  <div class="trail-picker reveal">
+    <button class="pick-btn active" data-grade="all">All Routes</button>
+    <button class="pick-btn" data-grade="easy">Easy</button>
+    <button class="pick-btn" data-grade="moderate">Moderate</button>
+    <button class="pick-btn" data-grade="hard">Hard</button>
+  </div>
+
+  <div class="trail-grid reveal" id="trailGrid"></div>
+</section>
+
+<section id="map">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-tag">Where you'll walk</div>
+      <h2>A rough map of the regions we run.</h2>
+    </div>
+    <p>Click any point to preview the trailhead.</p>
+  </div>
+
+  <div class="map-wrap reveal">
+    <svg viewBox="0 0 800 360" id="mapSvg">
+      <path d="M20,300 Q150,200 280,260 T560,180 T780,240" stroke="#3a4a2f" stroke-width="2" fill="none" opacity=".6"/>
+      <path d="M40,250 Q180,150 320,210 T600,130 T760,190" stroke="#3a4a2f" stroke-width="1" fill="none" opacity=".4"/>
+      <g class="map-point" data-name="Everest Base Camp" data-info="5,364m · 12 day trek" transform="translate(620,110)">
+        <circle r="6"></circle>
+      </g>
+      <g class="map-point" data-name="Annapurna Circuit" data-info="3,210m · 14 day trek" transform="translate(260,230)">
+        <circle r="6"></circle>
+      </g>
+      <g class="map-point" data-name="Langtang Valley" data-info="3,870m · 7 day trek" transform="translate(420,150)">
+        <circle r="6"></circle>
+      </g>
+      <g class="map-point" data-name="Poon Hill" data-info="3,210m · 4 day trek" transform="translate(150,270)">
+        <circle r="6"></circle>
+      </g>
+      <text id="mapLabel" class="map-tip" x="20" y="30">Hover a point to see trail info →</text>
+    </svg>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-tag">Plan your trek</div>
+      <h2>Build your itinerary, we'll quote it instantly.</h2>
+    </div>
+  </div>
+
+  <div class="planner reveal">
+    <div class="planner-form">
+      <div class="field">
+        <label>Region</label>
+        <select id="region">
+          <option value="320">Annapurna — from $320</option>
+          <option value="450">Everest — from $450</option>
+          <option value="280">Langtang — from $280</option>
+          <option value="180">Poon Hill — from $180</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Group size: <span id="groupVal">2</span> people</label>
+        <div class="slider-row">
+          <input type="range" id="group" min="1" max="10" value="2">
+        </div>
+      </div>
+      <div class="field">
+        <label>Trek length: <span id="daysVal">7</span> days</label>
+        <div class="slider-row">
+          <input type="range" id="days" min="3" max="18" value="7">
+        </div>
+      </div>
+      <div class="field">
+        <label>Add a private guide</label>
+        <select id="guide">
+          <option value="0">Shared guide (included)</option>
+          <option value="150">Private guide (+$150)</option>
+        </select>
+      </div>
+      <div class="planner-summary">
+        <div class="summary-line"><span>Base rate × days</span><span id="lineBase">$0</span></div>
+        <div class="summary-line"><span>Group discount</span><span id="lineDiscount">$0</span></div>
+        <div class="summary-line"><span>Private guide</span><span id="lineGuide">$0</span></div>
+        <div class="summary-total"><span>Estimated total</span><span id="lineTotal">$0</span></div>
+      </div>
+      <button class="btn-primary" style="margin-top:24px; width:100%;">Request this itinerary</button>
+    </div>
+
+    <div>
+      <p style="color:var(--mist); margin-bottom:24px;">Prices are per person, calculated live as you adjust the planner. Final quotes include permits, lodging on the trail, and a guide — gear and flights are separate.</p>
+      <div class="elevation-strip" style="margin-top:0;">
+        <svg viewBox="0 0 400 70" preserveAspectRatio="none">
+          <path d="M0,60 L40,45 L80,50 L130,20 L180,32 L230,10 L280,25 L330,15 L400,30" fill="none" stroke="var(--fern)" stroke-width="2"/>
+        </svg>
+      </div>
+      <p style="font-family:var(--mono); font-size:.78rem; color:var(--mist);">Sample elevation profile for selected region</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-tag">Before you go</div>
+      <h2>Questions we get at base camp, answered earlier.</h2>
+    </div>
+  </div>
+  <div class="reveal" id="faqList"></div>
+</section>
+
+<footer>
+  <div class="footer-col">
+    <div class="logo" style="margin-bottom:10px;">Thar<span>khola</span></div>
+    <p style="color:var(--mist); font-size:.85rem; max-width:240px;">Locally guided treks across Nepal's most walked, and least walked, trails.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Explore</h4>
+    <a href="#trails">All Trails</a>
+    <a href="#map">Route Map</a>
+    <a href="#plan">Trip Planner</a>
+  </div>
+  <div class="footer-col">
+    <h4>Company</h4>
+    <a href="#">Our Guides</a>
+    <a href="#">Safety</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+<div class="footer-bottom">© 2026 Tharkhola Treks — Kathmandu, Nepal</div>
+
+<script>
+// ---------- nav scroll state ----------
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', ()=>{ nav.classList.toggle('scrolled', window.scrollY > 40); });
+
+// ---------- reveal on scroll ----------
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+},{threshold:.15});
+revealEls.forEach(el=>io.observe(el));
+
+// ---------- contour canvas background ----------
+const canvas = document.getElementById('contour-canvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas(){ canvas.width = canvas.parentElement.offsetWidth; canvas.height = canvas.parentElement.offsetHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+function drawContours(t){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const lines = 7;
+  for(let i=0;i<lines;i++){
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(174,191,156,${0.05 + i*0.01})`;
+    ctx.lineWidth = 1;
+    const baseY = canvas.height*0.15 + i*canvas.height*0.11;
+    for(let x=0;x<=canvas.width;x+=14){
+      const y = baseY + Math.sin(x*0.005 + i*0.7 + t*0.0002)*30*(i*0.3+1);
+      if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  requestAnimationFrame(drawContours);
+}
+requestAnimationFrame(drawContours);
+
+// ---------- trail data ----------
+const trails = [
+  {name:"Poon Hill Sunrise", grade:"easy", days:4, alt:"3,210m", price:180, desc:"A gentle ridgeline walk through rhododendron forest to a sunrise viewpoint over the Annapurna range.", color:"#5a7349"},
+  {name:"Langtang Valley", grade:"moderate", days:7, alt:"3,870m", price:280, desc:"Quiet glacial valley north of Kathmandu, fewer crowds, dramatic peaks on both sides of the trail.", color:"#3a4a2f"},
+  {name:"Annapurna Circuit", grade:"moderate", days:14, alt:"5,416m", price:320, desc:"The classic loop: rice paddies to alpine desert, crossing Thorong La pass at over 5,400 metres.", color:"#7a5a3a"},
+  {name:"Everest Base Camp", grade:"hard", days:12, alt:"5,364m", price:450, desc:"Follow the Khumbu valley past Namche and Tengboche to stand below the world's highest mountain.", color:"#c9622b"},
+  {name:"Mardi Himal", grade:"easy", days:5, alt:"4,500m", price:210, desc:"A newer, quieter trail with some of the closest fishtail-peak views you'll get without technical climbing.", color:"#5a7349"},
+  {name:"Manaslu Circuit", grade:"hard", days:16, alt:"5,160m", price:410, desc:"Remote, restricted-area trekking around the eighth-highest mountain on earth — permits required.", color:"#9c4719"},
+];
+
+const grid = document.getElementById('trailGrid');
+function renderTrails(filter){
+  grid.innerHTML = '';
+  trails.filter(t=> filter==='all' || t.grade===filter).forEach(t=>{
+    const card = document.createElement('div');
+    card.className = 'trail-card';
+    card.innerHTML = `
+      <div class="trail-img" style="background:linear-gradient(135deg, ${t.color}, #1f2418)">
+        <span class="grade">${t.grade}</span>
+      </div>
+      <div class="trail-body">
+        <h3>${t.name}</h3>
+        <div class="trail-meta"><span>${t.days} days</span><span>${t.alt}</span></div>
+        <p class="trail-desc">${t.desc}</p>
+        <div class="trail-foot">
+          <span class="price">from $${t.price}</span>
+          <span class="arrow">→</span>
+        </div>
+      </div>`;
+    card.addEventListener('click', ()=> document.getElementById('plan').scrollIntoView({behavior:'smooth'}));
+    grid.appendChild(card);
+  });
+}
+renderTrails('all');
+
+document.querySelectorAll('.pick-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.pick-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTrails(btn.dataset.grade);
+  });
+});
+
+// ---------- map hover ----------
+const mapLabel = document.getElementById('mapLabel');
+document.querySelectorAll('.map-point').forEach(p=>{
+  p.addEventListener('mouseenter', ()=>{
+    mapLabel.textContent = `${p.dataset.name} — ${p.dataset.info}`;
+  });
+  p.addEventListener('mouseleave', ()=>{
+    mapLabel.textContent = 'Hover a point to see trail info →';
+  });
+});
+
+// ---------- planner logic ----------
+const regionSel = document.getElementById('region');
+const groupSlider = document.getElementById('group');
+const daysSlider = document.getElementById('days');
+const guideSel = document.getElementById('guide');
+const groupVal = document.getElementById('groupVal');
+const daysVal = document.getElementById('daysVal');
+
+function updatePlanner(){
+  const base = parseInt(regionSel.value);
+  const group = parseInt(groupSlider.value);
+  const days = parseInt(daysSlider.value);
+  const guideFee = parseInt(guideSel.value);
+  groupVal.textContent = group;
+  daysVal.textContent = days;
+
+  const baseTotal = Math.round(base * (days/7));
+  let discountPct = 0;
+  if(group >= 6) discountPct = 0.15; else if(group >= 3) discountPct = 0.08;
+  const discount = Math.round(baseTotal * discountPct);
+  const total = baseTotal - discount + guideFee;
+
+  document.getElementById('lineBase').textContent = `$${baseTotal}`;
+  document.getElementById('lineDiscount').textContent = discount ? `-$${discount}` : '$0';
+  document.getElementById('lineGuide').textContent = guideFee ? `+$${guideFee}` : '$0';
+  document.getElementById('lineTotal').textContent = `$${total}`;
+}
+[regionSel, groupSlider, daysSlider, guideSel].forEach(el=> el.addEventListener('input', updatePlanner));
+updatePlanner();
+
+// ---------- FAQ accordion ----------
+const faqs = [
+  {q:"Do I need previous trekking experience?", a:"No — our easy and moderate routes are built for first-timers with reasonable fitness. Hard-graded treks like Everest Base Camp and Manaslu do benefit from some hiking background, but our guides adjust pace to the group."},
+  {q:"What's included in the price?", a:"Permits, teahouse or lodge accommodation along the trail, a guide, and breakfast/dinner at each stop. Flights to Nepal, gear, and travel insurance are arranged separately."},
+  {q:"Can I customize a trek not listed here?", a:"Yes. Use the trip planner above as a starting point, then mention any custom region or date range in your request and we'll quote it directly."},
+  {q:"What's the best season to trek?", a:"Pre-monsoon (March–May) and post-monsoon (late September–November) give the clearest skies and most stable trails. We can still run treks outside this window on lower-altitude routes."},
+];
+const faqList = document.getElementById('faqList');
+faqs.forEach(f=>{
+  const item = document.createElement('div');
+  item.className = 'faq-item';
+  item.innerHTML = `
+    <button class="faq-q">${f.q}<span class="plus">+</span></button>
+    <div class="faq-a"><p>${f.a}</p></div>`;
+  const btn = item.querySelector('.faq-q');
+  const ans = item.querySelector('.faq-a');
+  btn.addEventListener('click', ()=>{
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i=>{ i.classList.remove('open'); i.querySelector('.faq-a').style.maxHeight = null; });
+    if(!isOpen){ item.classList.add('open'); ans.style.maxHeight = ans.scrollHeight + 'px'; }
+  });
+  faqList.appendChild(item);
+});
+</script>
+</body>
+</html>
